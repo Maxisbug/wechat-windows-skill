@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+# Selected chat records are personal data. Keep them outside the repo.
+*.jsonl
+*.csv
+*.txt
+*.db
+*.sqlite*
+*.log
+/private/
+/exports/
+/screenshots/
