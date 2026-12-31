@@ -1,0 +1,4 @@
+interface:
+  display_name: "微信 Windows 只读助手"
+  short_description: "Read and organize selected WeChat conversations"
+  default_prompt: "Use $wechat-windows to inspect a specific WeChat chat and prepare a private summary."
