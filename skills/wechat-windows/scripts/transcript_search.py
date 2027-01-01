@@ -56,7 +56,9 @@ def record(obj: object, n: int) -> Message:
 
 
 def parse_jsonl(data: str) -> Iterable[Message]:
-    for n, line in enumerate(data.splitlines(), 1):
+    # JSONL records end at LF (including CRLF), not Unicode separators
+    # that may legally occur inside JSON string values.
+    for n, line in enumerate(data.split("\n"), 1):
         if not line.strip():
             continue
         try:

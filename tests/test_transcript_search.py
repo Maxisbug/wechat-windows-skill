@@ -1,6 +1,7 @@
 """Exercise the published CLI entry point using synthetic excerpts."""
 import csv
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -21,13 +22,13 @@ class TranscriptSearchTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / "synthetic"
 
-    def cli(self, format, *extra, filename=None, stdin=None):
+    def cli(self, format, *extra, filename=None, stdin=None, env=None, cwd=None):
         return subprocess.run(
             [sys.executable, str(SCRIPT), "--file", filename or str(self.path),
              "--format", format, "--chat", "测试群",
              "--start", "2026-11-03", "--end", "2026-11-07", *extra],
             text=True, encoding="utf-8", input=stdin, capture_output=True,
-            check=False,
+            check=False, env=env, cwd=cwd,
         )
 
     def put_json(self, items):
@@ -53,6 +54,47 @@ class TranscriptSearchTest(unittest.TestCase):
         self.assertEqual([r["source_record"] for r in result["messages"]], [2, 5])
         self.assertNotIn("不得泄漏", proc.stdout)
         self.assertFalse(result["truncated"])
+
+    def test_jsonl_literal_unicode_line_separators(self):
+        message = "定金第一行 第二行 第三行"
+        self.put_json([
+            row("测试群", "2026-11-04 09:00", "甲", message),
+            row("其他群", "2026-11-04 09:01", "乙", "定金99"),
+            row("测试群", "2026-11-04 09:02", "甲", "定金已收"),
+        ])
+        result = self.output(self.cli("jsonl", "--keyword", "定金"))
+        self.assertEqual(result["matched"], 2)
+        self.assertEqual([r["source_record"] for r in result["messages"]], [1, 3])
+        self.assertEqual(result["messages"][0]["text"], message)
+
+    def test_jsonl_unicode_path_bom_crlf_and_console_encoding(self):
+        path = Path(self.temp.name) / "演示 文件.jsonl"
+        message = "已确认定金 C$42 🐾"
+        rows = [row("测试群", "2026-11-04T09:30:00-05:00", "黎明", message),
+                row("其他群", "2026-11-04T09:31:00-05:00", "乙", "定金 C$99")]
+        path.write_bytes(("\r\n".join(json.dumps(x, ensure_ascii=False)
+                                      for x in rows) + "\r\n").encode("utf-8-sig"))
+        results = []
+        for encoding in ("cp1252", "utf-8"):
+            proc = self.cli("jsonl", "--keyword", "定金", filename=str(path),
+                            env={**os.environ, "PYTHONIOENCODING": encoding},
+                            cwd=self.temp.name)
+            result = self.output(proc)
+            self.assertEqual(result["matched"], 1)
+            self.assertEqual(result["messages"][0]["source_record"], 1)
+            self.assertEqual(result["messages"][0]["text"], message)
+            results.append(result)
+        self.assertEqual(*results)
+
+    def test_jsonl_blank_lines_and_malformed_record_number(self):
+        first = json.dumps(row("测试群", "2026-11-04 09:00", "甲", "PRIVATE"),
+                           ensure_ascii=False)
+        self.path.write_bytes((first + "\r\n\r\n" + '{"text":"PRIVATE"').encode("utf-8"))
+        proc = self.cli("jsonl")
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(proc.stdout, "")
+        self.assertIn("Record 3", proc.stderr)
+        self.assertNotIn("PRIVATE", proc.stderr)
 
     def test_limit_and_empty_result(self):
         self.put_json([row("测试群", "2026-11-03 12:00", "甲", str(i))
