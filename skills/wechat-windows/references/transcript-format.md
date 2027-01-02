@@ -23,7 +23,7 @@ chat,timestamp,sender,text
 
 ## Plain text (explicitly formatted excerpt only)
 
-Use `[YYYY-MM-DD HH:MM] Sender: message` or ISO timestamp in square brackets; additional non-header lines are appended to the preceding message. Confirm that every supplied line belongs to the named chat, then explicitly pass `--confirm-single-chat`. This is a small interchange format, not a claim about any version's copy/export format.
+Use `[YYYY-MM-DD HH:MM] Sender: message` or ISO timestamp in square brackets; additional non-header lines are appended to the preceding message. Confirm that every supplied line belongs to the named chat, then explicitly pass `--confirm-single-chat`. This is a small interchange format, not a claim about any version's copy/export format. A quoted line that looks like a message header is ambiguous in plain text; use JSONL to preserve it as part of the enclosing message, or clarify the message boundaries before interpreting it.
 
 ```text
 [2026-11-03 11:20] 甲: 周五上午可以取。
@@ -35,6 +35,6 @@ Use `[YYYY-MM-DD HH:MM] Sender: message` or ISO timestamp in square brackets; ad
 
 - `--chat` is an exact match; `--start` and `--end` are inclusive calendar dates as recorded in each timestamp (no implicit timezone conversion).
 - `--keyword` may be repeated; all keywords must be contained in the sender or text (Unicode case-insensitive).
-- `--limit` defaults to 100 output messages; maximum 1,000. Results preserve source order. `matched`, `returned` and `truncated` indicate the excerpt's coverage.
+- `--limit` defaults to 100 output messages; maximum 1,000. Results preserve source order. `matched`, `returned` and `truncated` indicate the excerpt's coverage. A truncated result is not necessarily the latest messages; inspect timestamps and expand the returned matches within the authorized scope before concluding what was finally agreed.
 - Unknown/invalid timestamps, missing fields and malformed rows are rejected in full with source record number and a generic reason (no transcript preview in errors). Do not guess timestamps or treat an incomplete source as an exhaustive history.
 - Output is written to stdout only. Keep the source and output in a private session or location; pass only the portion needed to the model.

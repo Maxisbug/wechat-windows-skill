@@ -33,7 +33,13 @@ py -3 scripts/transcript_search.py --file "C:\path\selected-messages.jsonl" --fo
 
 Resolve the script path relative to this skill directory, not the current working directory. On systems without the Python launcher, use `python3` or `python` if available. The parser takes only the named file or explicit stdin, makes no network requests, and returns only matching chat/date records as JSON; never point it at WeChat's internal files. It does not download, export, or decode a WeChat chat. If timestamps are absent or untrusted, report limitations rather than inventing them. Plain transcripts require the user's confirmation that all rows belong to the named chat.
 
-## 4. Summarize or draft
+When the result is truncated, expand the limit or narrow the already authorized scope to capture the relevant later context. Results preserve source order, not necessarily chronological order; check the recorded timestamps before declaring any agreement current. If a plain-text excerpt has ambiguous message boundaries (for example, a quoted message that resembles a header), prefer structured JSONL or clarify which lines are quotes.
+
+## 4. Read supplied screenshots
+
+Use accessible original-resolution attachments before asking for another upload. Zoom or crop relevant sections when necessary; reduced chat previews may hide readable original detail. Align overlapping screenshots by visible timestamps, sender and message context, and count duplicated rows only once. Attribute quoted replies to the original speaker and time when visible, not as new statements or new payments. If a material detail remains unreadable after checking available originals, ask for only that readable crop; summarize reliable details without guessing the missing ones.
+
+## 5. Summarize or draft
 
 - Lead with the requested answer. Separate verified facts from inference, and distinguish who said what from what was agreed, cancelled, paid, or still pending.
 - For a search, return the matching message(s) and a brief relevant date/sender context. For summaries, group by decisions, amounts/deadlines, responsibilities and unresolved items as useful. For translations, preserve speaker and meaning.
